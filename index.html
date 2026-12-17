@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Exam QR Studio · OM-KAR Tutorials</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <img src="logo.svg" alt="" /><b>OM-KAR TUTORIALS</b
+        ><span class="secure">● &nbsp; On-device processing</span
+        ><button id="help">ⓘ &nbsp; How to use</button>
+      </nav>
+    </header>
+    <main>
+      <h1>Exam QR Studio</h1>
+      <p>Create student QR codes individually or import an entire class.</p>
+      <div class="grid">
+        <section>
+          <label
+            >Examination<input
+              id="exam"
+              maxlength="90"
+              value="2nd Preliminary Exam"
+          /></label>
+          <div class="tabs">
+            <button id="manual" aria-pressed="true">
+              <i data-icon="person"></i>Manual entry</button
+            ><button id="bulk" aria-pressed="false">
+              <i data-icon="upload"></i>Bulk upload
+            </button>
+          </div>
+          <form id="entry" autocomplete="off">
+            <label
+              >Student name<input
+                id="student"
+                required
+                maxlength="90"
+                placeholder="e.g. Sandhya Sharma"
+            /></label>
+            <div class="pair">
+              <label
+                >Class<input
+                  id="course"
+                  required
+                  maxlength="40"
+                  placeholder="e.g. FYBCOM" /></label
+              ><label
+                >Seat number<input
+                  id="seat"
+                  required
+                  maxlength="32"
+                  placeholder="e.g. HSC04"
+              /></label>
+            </div>
+            <button class="primary" id="add">＋ &nbsp; Add student</button
+            ><button type="button" hidden id="cancel">Cancel edit</button>
+          </form>
+          <div hidden id="importer">
+            <label id="zone"
+              ><i data-icon="upload"></i>Drop CSV here or choose a file<input
+                id="file"
+                type="file"
+                accept=".csv,text/csv" /></label
+            ><button id="template">↓ Download CSV template</button>
+            <details>
+              <summary>Paste from Excel</summary>
+              <textarea
+                id="paste"
+                aria-label="Spreadsheet rows"
+                placeholder="Student name, class and seat number in three columns"
+              ></textarea
+              ><button id="load">Import rows</button>
+            </details>
+            <p>Imports append to the list. Up to 500 students per batch.</p>
+          </div>
+          <div id="notice" role="status"></div>
+          <div role="alert" id="error"></div>
+        </section>
+        <aside>
+          <div class="top">
+            <b>QR preview</b><small id="badge">Sample</small>
+          </div>
+          <div class="ticket">
+            <div class="strip">
+              <img src="logo.svg" alt="" />OM-KAR TUTORIALS
+            </div>
+            <div id="picture"></div>
+            <strong id="who"></strong>
+            <div id="info"></div>
+            <div id="event"></div>
+          </div>
+          <button id="single" disabled>
+            <i data-icon="download"></i>Download PNG
+          </button>
+        </aside>
+      </div>
+      <section id="list">
+        <div class="top">
+          <h2>Student list <small id="count">0</small></h2>
+          <button id="clear" disabled>Clear all</button>
+        </div>
+        <div id="students"></div>
+        <button class="primary" id="generate" disabled>
+          <i data-icon="qr"></i>Generate QR codes
+        </button>
+        <div role="status" id="status"></div>
+        <div id="exportActions" hidden>
+          <button id="print">Print / Save PDF</button>
+          <button id="zip">Download ZIP</button>
+        </div>
+      </section>
+      <!-- <footer>
+        Anyone who scans a QR code can read its details. Closing this page
+        clears the list.
+      </footer> -->
+
+
+
+    </main>
+
+          <footer class="site-footer">
+
+  <div class="footer-left">
+    © 2026 OM-KAR Tutorials. All rights reserved.
+  </div>
+
+  <div class="footer-right">
+    Designed & Developed by
+
+    <a href="https://www.linkedin.com/in/vishal-yadav-82673534a"
+       target="_blank"
+       rel="noopener noreferrer">
+      Vishal Yadav ↗
+    </a>
+  </div>
+
+</footer>
+
+    <dialog id="guide">
+      <h2>How to use</h2>
+      <p>
+        1. Check the exam name. Add each student or upload a UTF-8 CSV using the
+        template. Replace all sample rows first.
+      </p>
+      <p>
+        2. Review names and unique seats. Select a name to preview it. Generate
+        the batch and download the ZIP for separate PNGs.
+      </p>
+      <p>
+        3. Print on A4 portrait at 100% with browser headers and footers off.
+        Scan a test print before distribution.
+      </p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+    <div id="cards"></div>
+    <script src="vendor/qrcode.js"></script>
+    <script src="vendor/qrcode_UTF8.js"></script>
+    <script src="vendor/jszip.min.js"></script>
+    <script src="vendor/papaparse.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
