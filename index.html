@@ -3,164 +3,314 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Exam QR Studio · OM-KAR Tutorials</title>
-    <link rel="icon" href="logo.svg" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta
+      name="description"
+      content="Create and print Code 128 exam barcodes from student names and seat numbers. All student data is processed in your browser."
+    />
+    <title>Student Barcode Generator · OM-KAR Tutorials</title>
+    <link rel="icon" href="assets/logo.svg" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <noscript
+      >Enable JavaScript to generate and scan barcodes on this device.</noscript
+    >
     <header>
-      <nav>
-        <img src="logo.svg" alt="" /><b>OM-KAR TUTORIALS</b
-        ><span class="secure">● &nbsp; On-device processing</span
-        ><button id="help">ⓘ &nbsp; How to use</button>
-      </nav>
+      <div class="wrap bar">
+        <div class="brand">
+          <img src="assets/logo.svg" width="48" height="50" alt="" /><span
+            >OM-KAR <span>Tutorials</span></span
+          >
+        </div>
+        <div class="utility">
+          <span class="local"
+            ><i data-icon="shield-check"></i>Processed on this device</span
+          >
+          <button class="plain" id="help">
+            <i data-icon="circle-question-mark"></i>Quick guide
+          </button>
+        </div>
+      </div>
     </header>
-    <main>
-      <h1>Exam QR Studio</h1>
-      <p>Create student QR codes individually or import an entire class.</p>
-      <div class="grid">
-        <section>
-          <label
-            >Examination<input
-              id="exam"
-              maxlength="90"
-              value="2nd Preliminary Exam"
-          /></label>
-          <div class="tabs">
-            <button id="manual" aria-pressed="true">
-              <i data-icon="person"></i>Manual entry</button
-            ><button id="bulk" aria-pressed="false">
-              <i data-icon="upload"></i>Bulk upload
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1>Student barcode generator</h1>
+          <p>
+            Create one exam barcode per student from a name and seat number.
+          </p>
+        </div>
+        <button class="secondary" id="openScanner">
+          <i data-icon="scan-line"></i>Scan barcode
+        </button>
+      </div>
+      <div class="workspace">
+        <section class="panel editor" aria-label="Add students">
+          <div class="switch" role="group" aria-label="Entry method">
+            <button id="manual" aria-pressed="true" aria-controls="entry">
+              <i data-icon="user-round"></i>Single student
+            </button>
+            <button id="bulk" aria-pressed="false" aria-controls="importer">
+              <i data-icon="file-up"></i>Bulk upload
             </button>
           </div>
           <form id="entry" autocomplete="off">
-            <label
-              >Student name<input
+            <label for="student">Student name</label>
+            <div class="field">
+              <i data-icon="user-round"></i
+              ><input
                 id="student"
+                name="student"
                 required
-                maxlength="90"
-                placeholder="e.g. Sandhya Sharma"
-            /></label>
-            <div class="pair">
-              <label
-                >Class<input
-                  id="course"
-                  required
-                  maxlength="40"
-                  placeholder="e.g. FYBCOM" /></label
-              ><label
-                >Seat number<input
-                  id="seat"
-                  required
-                  maxlength="32"
-                  placeholder="e.g. HSC04"
-              /></label>
+                placeholder="Enter full name"
+                maxlength="128"
+                autocapitalize="words"
+                spellcheck="false"
+              />
             </div>
-            <button class="primary" id="add">＋ &nbsp; Add student</button
-            ><button type="button" hidden id="cancel">Cancel edit</button>
+            <label for="seat">Seat number</label>
+            <div class="field">
+              <i data-icon="hash"></i
+              ><input
+                id="seat"
+                name="seat"
+                required
+                placeholder="Enter seat number"
+                maxlength="128"
+                spellcheck="false"
+                autocapitalize="characters"
+              />
+            </div>
+            <div class="submit">
+              <button id="cancel" class="secondary" type="button" hidden>
+                Cancel
+              </button>
+              <button id="add" class="primary">
+                <i data-icon="plus"></i><span>Add student</span>
+              </button>
+            </div>
           </form>
-          <div hidden id="importer">
-            <label id="zone"
-              ><i data-icon="upload"></i>Drop CSV here or choose a file<input
-                id="file"
-                type="file"
-                accept=".csv,text/csv" /></label
-            ><button id="template">↓ Download CSV template</button>
-            <details>
-              <summary>Paste from Excel</summary>
-              <textarea
-                id="paste"
-                aria-label="Spreadsheet rows"
-                placeholder="Student name, class and seat number in three columns"
-              ></textarea
-              ><button id="load">Import rows</button>
-            </details>
-            <p>Imports append to the list. Up to 500 students per batch.</p>
+          <div id="importer" hidden>
+            <button id="zone" class="drop" type="button">
+              <i data-icon="cloud-upload"></i>
+              <strong>Drop your CSV here or <span>browse files</span></strong>
+              <small>Student Name, Seat Number · UTF-8</small>
+            </button>
+            <input type="file" id="file" accept=".csv,text/csv" hidden />
+            <div class="import-options">
+              <button class="text" id="template">
+                <i data-icon="download"></i>Blank template</button
+              ><button class="text" id="pasteOpen">
+                <i data-icon="clipboard-paste"></i>Paste from Excel
+              </button>
+            </div>
+            <p class="hint">
+              Unique seats only. Up to 1,000 students per batch and 2 MB per file.
+            </p>
           </div>
-          <div id="notice" role="status"></div>
           <div role="alert" id="error"></div>
         </section>
-        <aside>
-          <div class="top">
-            <b>QR preview</b><small id="badge">Sample</small>
+        <section class="preview" aria-label="Barcode preview">
+          <div class="prev-head">
+            <h2><i data-icon="scan-barcode"></i>Barcode preview</h2>
+            <span class="code-type">Code 128</span>
           </div>
-          <div class="ticket">
-            <div class="strip">
-              <img src="logo.svg" alt="" />OM-KAR TUTORIALS
+          <div class="paper-zone">
+            <div class="corners">
+              <span></span><span></span><span></span><span></span>
+              <div id="picture"></div>
             </div>
-            <div id="picture"></div>
-            <strong id="who"></strong>
-            <div id="info"></div>
-            <div id="event"></div>
           </div>
-          <button id="single" disabled>
-            <i data-icon="download"></i>Download PNG
-          </button>
-        </aside>
+          <div class="scan-info">
+            <div class="value">
+              <span id="source">Scan result</span>
+              <div id="payload"></div>
+            </div>
+            <button
+              id="png"
+              disabled
+              aria-label="Download preview as PNG"
+              title="Download preview as PNG"
+            >
+              <i data-icon="download"></i>PNG
+            </button>
+          </div>
+        </section>
       </div>
-      <section id="list">
-        <div class="top">
-          <h2>Student list <small id="count">0</small></h2>
-          <button id="clear" disabled>Clear all</button>
-        </div>
-        <div id="students"></div>
-        <button class="primary" id="generate" disabled>
-          <i data-icon="qr"></i>Generate QR codes
+      <div id="fileReady" hidden>
+        <span role="status" id="fileLabel"></span>
+        <a id="retry" download>Save again</a>
+        <button class="text" id="share" hidden>Share file</button>
+        <button class="plain" id="dismiss" aria-label="Dismiss file">
+          <i data-icon="x"></i>
         </button>
-        <div role="status" id="status"></div>
-        <div id="exportActions" hidden>
-          <button id="print">Print / Save PDF</button>
-          <button id="zip">Download ZIP</button>
+      </div>
+      <section class="panel batch" id="batch" aria-labelledby="listTitle">
+        <div class="list-head">
+          <h2 id="listTitle">Student list <span id="count">0</span></h2>
+          <div class="actions">
+            <button id="zip" class="secondary" disabled>
+              <i data-icon="file-archive"></i>Download ZIP
+            </button>
+            <button id="pdf" class="secondary" disabled>
+              <i data-icon="file-down"></i>Save PDF
+            </button>
+            <button id="print" class="primary" disabled>
+              <i data-icon="printer"></i>Print A4
+            </button>
+          </div>
+        </div>
+        <div id="empty">
+          <div class="empty-icon"><i data-icon="users-round"></i></div>
+          <strong>No students yet</strong>
+          <p>
+            Add a student above or
+            <button id="emptyUpload" class="text">upload a CSV</button> to get
+            started.
+          </p>
+        </div>
+        <div id="populated" hidden>
+          <div class="tools">
+            <div class="field">
+              <i data-icon="search"></i
+              ><input
+                type="search"
+                id="search"
+                aria-label="Find student"
+                placeholder="Search name or seat"
+              />
+            </div>
+            <span id="summary"></span>
+            <button class="plain" id="clear">
+              <i data-icon="trash-2"></i>Clear all
+            </button>
+          </div>
+          <p id="filterNote" hidden>
+            Search filters this view only. Exports include the entire student
+            list.
+          </p>
+          <div class="table-head">
+            <span>#</span><span>Student name</span><span>Seat number</span
+            ><span>Actions</span>
+          </div>
+          <div id="rows" aria-label="Students"></div>
+          <div class="pagination">
+            <span id="range"></span>
+            <div>
+              <button class="secondary" id="prev" aria-label="Previous page">
+                <i data-icon="chevron-left"></i>
+              </button>
+              <button class="secondary" id="next" aria-label="Next page">
+                <i data-icon="chevron-right"></i>
+              </button>
+            </div>
+          </div>
         </div>
       </section>
-      <!-- <footer>
-        Anyone who scans a QR code can read its details. Closing this page
-        clears the list.
-      </footer> -->
-
-
-
+      <p class="privacy">
+        <i data-icon="lock-keyhole"></i>Anyone can read the labels. Save your
+        files before closing or refreshing this tab.
+      </p>
     </main>
-
-          <footer class="site-footer">
-
-  <div class="footer-left">
-    © 2026 OM-KAR Tutorials. All rights reserved.
-  </div>
-
-  <div class="footer-right">
-    Designed & Developed by
-
-    <a href="https://www.linkedin.com/in/vishal-yadav-82673534a"
-       target="_blank"
-       rel="noopener noreferrer">
-      Vishal Yadav ↗
-    </a>
-  </div>
-
-</footer>
-
-    <dialog id="guide">
-      <h2>How to use</h2>
-      <p>
-        1. Check the exam name. Add each student or upload a UTF-8 CSV using the
-        template. Replace all sample rows first.
-      </p>
-      <p>
-        2. Review names and unique seats. Select a name to preview it. Generate
-        the batch and download the ZIP for separate PNGs.
-      </p>
-      <p>
-        3. Print on A4 portrait at 100% with browser headers and footers off.
-        Scan a test print before distribution.
-      </p>
-      <form method="dialog"><button>Close</button></form>
+    <footer>
+      <div class="wrap">
+        <span>© 2026 OM-KAR Tutorials</span
+        ><span
+          >Designed &amp; developed by
+          <a
+            href="https://www.linkedin.com/in/vishal-yadav-82673534a"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Vishal Yadav
+          </a></span
+        >
+      </div>
+    </footer>
+    <dialog id="scanWindow" aria-label="Barcode scanner">
+      <div class="dialog-title">
+        <h2>Scan barcode</h2>
+        <button data-close class="plain" aria-label="Close scanner">
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <div id="scannerArea"></div>
     </dialog>
-    <div id="cards"></div>
-    <script src="vendor/qrcode.js"></script>
-    <script src="vendor/qrcode_UTF8.js"></script>
-    <script src="vendor/jszip.min.js"></script>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="dialog-title">
+        <h2 id="guideTitle">Quick guide</h2>
+        <button class="plain" data-close aria-label="Close guide">
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <h3>1. Add students</h3>
+      <p>
+        Enter a name and seat number or import a two-column CSV. Format seats as
+        text in Excel to preserve leading zeros. Use Blank template under Bulk
+        upload to get the correct column headings.
+      </p>
+      <h3>2. Check the scan result</h3>
+      <p>
+        Each Code 128 barcode contains the seat number, a vertical bar and the
+        name. Use printable English letters, numbers and punctuation. The
+        vertical bar is reserved for the separator. Use a shorter approved name
+        if a record is too wide for A4.
+      </p>
+      <h3>3. Export or print</h3>
+      <p>
+        Select a student to preview or save a PNG. ZIP and PDF include every
+        saved student in list order. Only the bars appear on labels. Keep your
+        roster handy when distributing them.
+      </p>
+      <p>
+        Print at actual size on A4 portrait, 10 per sheet. Turn off headers and
+        footers. Test the first page with a scanner set to Code 128 before
+        printing the rest.
+      </p>
+      <p>
+        If a file does not download automatically, use Save again below the
+        preview. Open the scanner to check a label with the camera or a photo.
+        Student details stay in this tab. Scanning reveals both fields. A
+        barcode can be copied and does not verify identity.
+      </p>
+    </dialog>
+    <dialog id="pasteDialog" aria-labelledby="pasteTitle">
+      <div class="dialog-title">
+        <h2 id="pasteTitle">Paste from Excel</h2>
+        <button class="plain" data-close aria-label="Close">
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <p>Copy the name and seat columns together, one student per row.</p>
+      <textarea
+        id="paste"
+        aria-label="Spreadsheet rows"
+        placeholder="Paste two columns here"
+        spellcheck="false"
+      ></textarea>
+      <div role="alert" id="pasteError"></div>
+      <button class="primary" id="load">Add rows</button>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="question">
+      <h2 id="question"></h2>
+      <p id="detail"></p>
+      <form method="dialog">
+        <button class="secondary" value="no" autofocus>Cancel</button
+        ><button id="accept" class="primary" value="yes">Remove</button>
+      </form>
+    </dialog>
+    <dialog id="progress" aria-label="Preparing files">
+      <span role="status" id="progressText"></span
+      ><progress id="meter" max="1"></progress>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <div id="printPages" aria-hidden="true"></div>
+    <script src="vendor/JsBarcode.code128.min.js"></script>
     <script src="vendor/papaparse.min.js"></script>
+    <script src="vendor/jszip.min.js"></script>
+    <script src="vendor/pdf-lib.min.js"></script>
+    <script src="assets/icons.js"></script>
+    <script src="barcode.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

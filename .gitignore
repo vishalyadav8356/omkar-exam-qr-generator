@@ -1,0 +1,7 @@
+*.csv
+!students.csv
+*.pdf
+*.zip
+*.png
+*.xlsx
+.DS_Store
