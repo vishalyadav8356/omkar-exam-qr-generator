@@ -106,7 +106,8 @@
               </button>
             </div>
             <p class="hint">
-              Unique seats only. Up to 1,000 students per batch and 2 MB per file.
+              Unique seats only. Up to 1,000 students per batch and 2 MB per
+              file.
             </p>
           </div>
           <div role="alert" id="error"></div>
@@ -171,6 +172,27 @@
           </p>
         </div>
         <div id="populated" hidden>
+          <div class="print-settings">
+            <div class="print-options">
+              <label for="layout">PDF &amp; print layout</label>
+              <select id="layout">
+                <option value="sticker" selected>
+                  Exam stickers · 24 per A4
+                </option>
+                <option value="pdf">Barcodes only</option>
+                <option value="strip">With cut-off name strips</option>
+              </select>
+              <button id="index" class="secondary" type="button">
+                <i data-icon="file-text"></i>Student index PDF
+              </button>
+            </div>
+            <p id="printHint"></p>
+            <p class="pack-note">
+              The ZIP includes exam stickers, optional 10-row layouts, their
+              index and PNGs named by list number, seat and name. Keep these
+              files private.
+            </p>
+          </div>
           <div class="tools">
             <div class="field">
               <i data-icon="search"></i
@@ -209,8 +231,8 @@
         </div>
       </section>
       <p class="privacy">
-        <i data-icon="lock-keyhole"></i>Anyone can read the labels. Save your
-        files before closing or refreshing this tab.
+        <i data-icon="lock-keyhole"></i>Anyone with a scanner can read these
+        labels. Save your files before leaving this tab.
       </p>
     </main>
     <footer>
@@ -258,20 +280,22 @@
       </p>
       <h3>3. Export or print</h3>
       <p>
-        Select a student to preview or save a PNG. ZIP and PDF include every
-        saved student in list order. Only the bars appear on labels. Keep your
-        roster handy when distributing them.
+        Choose Exam stickers for two columns and twelve rows on full-sheet A4
+        adhesive paper. Extra-wide barcodes take both columns. Keep the white
+        space around each barcode when cutting. Save PDF to preview the sheets.
+        The separate index applies only to the optional ten-row layouts.
       </p>
       <p>
-        Print at actual size on A4 portrait, 10 per sheet. Turn off headers and
-        footers. Test the first page with a scanner set to Code 128 before
-        printing the rest.
+        Print at actual size on A4 portrait. Turn off headers and footers. Test
+        the first page with a scanner set to Code 128 before printing the rest.
       </p>
       <p>
         If a file does not download automatically, use Save again below the
         preview. Open the scanner to check a label with the camera or a photo.
-        Student details stay in this tab. Scanning reveals both fields. A
-        barcode can be copied and does not verify identity.
+        For a stack of labels, select Keep camera on between scans. After
+        checking the result, point at another label and tap Scan next. Student
+        details stay in this tab. Scanning reveals both fields. A barcode can be
+        copied and does not verify identity.
       </p>
     </dialog>
     <dialog id="pasteDialog" aria-labelledby="pasteTitle">
@@ -311,6 +335,9 @@
     <script src="vendor/pdf-lib.min.js"></script>
     <script src="assets/icons.js"></script>
     <script src="barcode.js"></script>
+    <script src="vendor/zxing.min.js"></script>
+    <script src="decode.js"></script>
+    <script src="scanner.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

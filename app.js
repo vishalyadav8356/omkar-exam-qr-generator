@@ -1,6 +1,9 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const PAGE = 10;
+let placements = [];
+const isSticker = () => $("layout").value === "sticker";
+const locationOf = (i) => (isSticker() ? placements[i] : Barcode.position(i));
 let students = [],
   selected = -1,
   editing = -1,
@@ -43,7 +46,7 @@ function ask(title, detail, action) {
 }
 document
   .querySelectorAll("[data-close]")
-  .forEach((b) => (b.onclick = () => b.closest("dialog").close()));
+  .forEach((b) => (b.onclick = () => closePanel(b.closest("dialog"))));
 $("help").onclick = () => $("guide").showModal();
 
 // Keep one explicit link for browsers that block an asynchronous download.
@@ -80,18 +83,22 @@ function save(blob, name) {
   link.click();
 }
 
+// Run directly in this page, including when opened from a single offline file.
+let scanner;
 $("openScanner").onclick = () => {
-  const frame = document.createElement("iframe");
-  frame.title = "Student barcode scanner";
-  frame.allow = "camera";
-  frame.src = "scan.html";
-  $("scannerArea").replaceChildren(frame);
-  $("scanWindow").showModal();
+  const dialog = $("scanWindow");
+  try {
+    if (!scanner) scanner = createStudentScanner($("scannerArea"));
+    if (dialog.showModal) dialog.showModal();
+    else dialog.setAttribute("open", "");
+    dialog.scrollTop = 0;
+  } catch {
+    toast(
+      "The scanner couldn’t load. Refresh this page or reopen the complete app.",
+    );
+  }
 };
-$("scanWindow").addEventListener("close", () =>
-  $("scannerArea").replaceChildren(),
-);
-
+$("scanWindow").addEventListener("close", () => scanner?.reset());
 const draft = () =>
   editing >= 0 || Boolean($("student").value.trim() || $("seat").value.trim());
 function preview() {
@@ -111,7 +118,9 @@ function preview() {
     } else message = name ? "Enter the seat number" : "Enter the student name";
   } else {
     previewCode = students[selected];
-    $("source").textContent = "Scan result";
+    $("source").textContent = previewCode
+      ? "Scan result · " + locationOf(selected).label
+      : "Scan result";
     message = "Enter a name and seat number to preview a barcode.";
   }
   const picture = $("picture");
@@ -214,6 +223,7 @@ function commit(records) {
   selected = edit ? editing : students.length;
   if (edit) students[editing] = additions[0];
   else students = students.concat(additions);
+  placements = Barcode.plan(students);
   $("search").value = "";
   page = Math.floor(selected / PAGE);
   cancelDraft();
@@ -358,6 +368,10 @@ function makeRow(r, index) {
   const seat = document.createElement("span");
   seat.className = "seat";
   seat.textContent = r.seat;
+  const position = document.createElement("small");
+  position.className = "row-position";
+  position.textContent = locationOf(index).label;
+  seat.append(position);
   const controls = document.createElement("div");
   controls.className = "row-actions";
   const edit = rowButton("Edit " + r.seat, "pencil", async () => {
@@ -420,10 +434,19 @@ function refresh() {
   $("count").textContent = size;
   $("empty").hidden = !!size;
   $("populated").hidden = !size;
-  for (const id of ["zip", "pdf", "print"]) $(id).disabled = !size;
-  const sheets = Math.ceil(size / Barcode.PER_PAGE);
+  for (const id of ["zip", "pdf", "print", "index"]) $(id).disabled = !size;
+  placements = Barcode.plan(students);
+  $("index").hidden = isSticker();
+  const sheets = isSticker()
+    ? placements.at(-1)?.sheet || 0
+    : Math.ceil(size / Barcode.PER_PAGE);
   $("summary").textContent =
-    sheets + " A4 " + (sheets === 1 ? "sheet" : "sheets") + " · 10 per sheet";
+    "Batch " +
+    Barcode.batchId(students) +
+    " · " +
+    sheets +
+    " A4 " +
+    (sheets === 1 ? "sheet" : "sheets");
   $("printPages").replaceChildren();
   preview();
   renderRows();
@@ -465,7 +488,7 @@ async function single(record) {
   try {
     const png = await Barcode.png(record);
     if (record !== previewCode && !students.includes(record)) return;
-    save(png, Barcode.filename(record));
+    save(png, Barcode.filename(record, students.indexOf(record)));
     $("fileReady").scrollIntoView({ block: "nearest" });
   } catch (e) {
     toast(e.message);
@@ -474,6 +497,20 @@ async function single(record) {
 $("png").onclick = () => single(previewCode);
 $("progress").oncancel = (e) => e.preventDefault();
 
+function updateLayout() {
+  $("printPages").replaceChildren();
+  $("printHint").textContent = isSticker()
+    ? "Up to 24 stickers per A4 sheet. Wide barcodes use a full row. Print single-sided at 100% and cut along the grey lines."
+    : $("layout").value === "strip"
+      ? "Cut along the solid lines to separate students. Remove the name strip along the dashed line. Turn off browser headers and footers."
+      : "Use Save PDF for a sheet with only barcodes. Match each label to the sheet and row in the student index. For direct printing, turn off browser headers and footers.";
+}
+$("layout").onchange = () => {
+  discardFile();
+  updateLayout();
+  refresh();
+};
+updateLayout();
 async function exportBatch(kind) {
   if (busy || !students.length) return;
   if (draft()) {
@@ -489,16 +526,23 @@ async function exportBatch(kind) {
     return;
   }
   busy = true;
-  $("progressText").textContent = "Preparing " + kind.toUpperCase() + "…";
+  if (kind === "pdf") kind = $("layout").value;
+  $("progressText").textContent =
+    kind === "zip"
+      ? "Preparing PNGs and print files…"
+      : kind === "index"
+        ? "Preparing student index…"
+        : "Preparing A4 labels…";
   $("meter").value = 0;
   $("progress").showModal();
   try {
-    const blob = await Barcode[kind](
+    const blob = await Barcode[kind === "zip" ? "zip" : "pdf"](
       students,
       (fraction) => ($("meter").value = fraction),
+      kind,
     );
     $("progress").close();
-    save(blob, "omkar-barcodes-" + students.length + "." + kind);
+    save(blob, Barcode.batchName(students, kind));
     $("fileReady").scrollIntoView({ block: "nearest" });
   } catch (err) {
     console.error(err);
@@ -508,12 +552,24 @@ async function exportBatch(kind) {
     if ($("progress").open) $("progress").close();
   }
 }
-for (const kind of ["zip", "pdf", "print"])
+for (const kind of ["zip", "pdf", "print", "index"])
   $(kind).onclick = () => exportBatch(kind);
 function preparePrint() {
   if (!$("printPages").childElementCount)
-    $("printPages").replaceChildren(Barcode.sheets(students));
+    $("printPages").replaceChildren(
+      isSticker()
+        ? Barcode.stickerSheets(students)
+        : Barcode.sheets(students, $("layout").value === "strip"),
+    );
 }
 window.addEventListener("beforeprint", preparePrint);
 window.addEventListener("afterprint", () => $("printPages").replaceChildren());
 refresh();
+
+function closePanel(dialog) {
+  if (dialog.close) dialog.close();
+  else {
+    dialog.removeAttribute("open");
+    dialog.dispatchEvent(new Event("close"));
+  }
+}

@@ -1106,19 +1106,20 @@ progress {
 #scanWindow {
   width: min(96%, 560px);
   padding: 0;
-  overflow: hidden;
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: 96vh;
+  max-height: 96dvh;
 }
 #scanWindow .dialog-title {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: white;
   padding: 10px 16px;
   border-bottom: 1px solid var(--rule);
 }
-#scannerArea iframe {
-  width: 100%;
-  height: min(685px, 78vh);
-  height: min(685px, 78dvh);
-  border: 0;
-  display: block;
-}
+
 #scannerArea {
   background: #f4f7fc;
 }
@@ -1158,5 +1159,156 @@ progress {
   }
   .utility .plain i {
     display: none;
+  }
+}
+
+.print-settings {
+  background: #f8faff;
+  border-bottom: 1px solid var(--rule);
+  padding: 17px 26px;
+}
+.print-options {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.print-options label {
+  margin: 0;
+}
+.print-options select {
+  background: #fff;
+  border: 1px solid #c6d1e2;
+  border-radius: 9px;
+  color: #192943;
+  font:
+    550 14px Inter,
+    sans-serif;
+  min-height: 40px;
+  appearance: none;
+  background: white
+    url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23344e6e' stroke-width='1.7'/%3E%3C/svg%3E")
+    no-repeat right 12px center;
+  padding: 0 40px 0 12px;
+  cursor: pointer;
+}
+.print-options select:focus-visible {
+  outline: 3px solid #83acff;
+}
+.print-options button {
+  margin-left: auto;
+}
+#printHint,
+.pack-note {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pack-note {
+  color: var(--muted);
+}
+#printHint {
+  margin: 12px 0 3px;
+  color: #30405c;
+}
+.row-position {
+  display: block;
+  font:
+    500 12px/1.55 Inter,
+    sans-serif;
+  color: #576781;
+}
+@media (max-width: 800px) {
+  .print-settings {
+    padding: 15px 18px;
+  }
+  .print-options button {
+    margin: 0;
+  }
+  .print-options {
+    gap: 8px;
+  }
+  .print-options select {
+    flex: 1;
+    max-width: 100%;
+    font-size: 16px;
+  }
+  .print-options label {
+    width: 100%;
+  }
+}
+@media (max-width: 520px) {
+  .print-options button,
+  .print-options select {
+    width: 100%;
+    flex: auto;
+  }
+  .row-position {
+    font-size: 12px;
+  }
+  #summary {
+    font-size: 12px;
+  }
+}
+@media print {
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  .sheet {
+    grid-template-columns: 210mm;
+  }
+  .print-ticket {
+    width: 190mm;
+    height: 27mm;
+    display: grid;
+    grid-template-rows: 20.5mm 6.5mm;
+    align-items: center;
+    justify-items: center;
+    break-inside: avoid;
+  }
+  .print-stub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 6.5mm;
+    width: 190mm;
+    border-top: 0.18mm dashed #67707d;
+    border-bottom: 0.16mm solid #adb4bf;
+    padding: 0 2mm;
+    color: #111b2f;
+    white-space: pre;
+    font:
+      8.5pt/1 Arial,
+      sans-serif;
+  }
+  .print-stub span {
+    width: 38mm;
+  }
+}
+@media print {
+  .sheet.stickers {
+    position: relative;
+    display: block;
+    padding: 0;
+  }
+  .sticker {
+    position: absolute;
+    height: 23.5mm;
+    outline: 0.12mm solid #b8bcc4;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    padding-top: 1.5mm;
+    color: black;
+  }
+  .sticker b {
+    white-space: pre;
+    font:
+      bold 10pt/4mm Arial,
+      sans-serif;
+  }
+  .sticker svg {
+    margin-bottom: 0.9mm;
   }
 }

@@ -6,306 +6,51 @@
     <meta name="referrer" content="no-referrer" />
     <title>Barcode scanner · OM-KAR Tutorials</title>
     <style>
-      * {
-        box-sizing: border-box;
-      }
       body {
         font:
           16px/1.5 system-ui,
           sans-serif;
-        margin: 0;
+        color: #12213f;
         background: #f4f7fc;
-        color: #132341;
+        margin: 0;
       }
       main {
-        max-width: 610px;
-        margin: auto;
-        padding: 20px 16px;
+        margin: 0 auto;
+        max-width: 590px;
       }
       header {
         display: flex;
         align-items: center;
-        gap: 9px;
+        gap: 10px;
         font-weight: 750;
-        font-size: 17px;
-        letter-spacing: -0.45px;
+        padding: 18px 14px 0;
       }
       header img {
         width: 38px;
       }
       h1 {
-        font-size: clamp(26px, 6vw, 32px);
-        letter-spacing: -1px;
-        line-height: 1.2;
-        margin: 22px 0 8px;
+        margin: 15px 14px 0;
+        font-size: clamp(24px, 5vw, 30px);
+        letter-spacing: -0.7px;
+        line-height: 1.25;
       }
-      p {
-        color: #53647e;
-        margin: 6px 0 16px;
-      }
-      .panel {
-        border: 1px solid #dfe6f0;
-        border-radius: 18px;
-        background: white;
-        padding: 15px;
-        box-shadow: 0 4px 12px #17274606;
-      }
-      #stage {
-        border-radius: 12px;
-        background: #142857;
-        position: relative;
-        overflow: hidden;
-        display: grid;
-        place-items: center;
-        color: white;
-        aspect-ratio: 2/1;
-      }
-      #stage.active {
-        aspect-ratio: 1.65/1;
-      }
-      #stage.active:after {
-        position: absolute;
-        content: "";
-        width: 94%;
-        height: 2px;
-        background: #57f5c7;
-        box-shadow: 0 0 6px #005339;
-        top: 50%;
-        left: 3%;
-      }
-      #stage.active:before {
-        position: absolute;
-        content: "";
-        inset: 0;
-        background: linear-gradient(
-          #0a15365c 30%,
-          transparent 31% 69%,
-          #0a15365c 70%
-        );
-        z-index: 1;
-      }
-      #stage video {
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        inset: 0;
-        object-fit: cover;
-      }
-      #guide {
-        background: radial-gradient(#a8c7ff33 0.8px, transparent 1px) 0 0/14px
-          14px;
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      #guide svg {
-        width: 75%;
-        max-height: 74%;
-        color: #a6c7ff;
-      }
-      [hidden] {
-        display: none !important;
-      }
-      button {
-        width: 100%;
-        border: 1px solid #ced9ea;
-        background: white;
-        min-height: 48px;
-        padding: 9px;
-        border-radius: 10px;
-        color: #193764;
-        cursor: pointer;
-        font: 600 15px system-ui;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-      }
-      button:active {
-        transform: translateY(1px);
-      }
-      button:disabled {
-        opacity: 0.6;
-      }
-      button svg {
-        width: 19px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1.8;
-        stroke-linejoin: round;
-      }
-      #start {
-        background: #2358dc;
-        color: white;
-        border: none;
-      }
-      #status {
-        font-size: 14px;
-        text-align: center;
-        margin: 14px 0;
-        min-height: 21px;
-      }
-      #options {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 9px;
-        margin-top: 10px;
-      }
-      #result {
-        background: #edfcf6;
-        padding: 16px;
-        border-radius: 13px;
-        border: 1px solid #bce7d5;
-      }
-      #tag {
-        color: #127353;
-        font-size: 13px;
-        font-weight: 700;
-        margin: 0 0 10px;
-      }
-      dl {
-        margin: 0;
-      }
-      dt {
-        font-size: 13px;
-        color: #395567;
-      }
-      dd {
-        font-size: 23px;
-        font-weight: 700;
-        margin: 0;
-        overflow-wrap: anywhere;
-        white-space: pre-wrap;
-      }
-      dd + dt {
-        padding-top: 9px;
-      }
-      #clear {
-        margin-top: 9px;
-      }
-      small {
-        display: block;
-        color: #586a81;
-        line-height: 1.6;
-        text-align: center;
-        margin: 18px 4px;
-      }
-      @media (max-width: 360px) {
-        #options {
-          grid-template-columns: 1fr;
-        }
-      }
-      @media (max-height: 480px) {
-        #stage.active {
-          aspect-ratio: 3/1;
-        }
-        main {
-          padding: 6px;
-        }
+      @media (max-height: 520px) {
         header,
-        h1,
-        main > p {
+        h1 {
           display: none;
         }
-      }
-      @media (max-width: 480px) {
-        main {
-          padding: 10px;
-        }
-        .panel {
-          padding: 11px;
-        }
-      }
-      html.framed header,
-      html.framed h1 {
-        display: none;
-      }
-      html.framed main {
-        padding-top: 8px;
       }
     </style>
   </head>
   <body>
     <main>
-      <header><img src="assets/logo.svg" alt="" /> OM-KAR Tutorials</header>
+      <header><img src="assets/logo.svg" alt="" />OM-KAR Tutorials</header>
       <h1>Student barcode scanner</h1>
-      <p>
-        Keep one barcode horizontal, with all the bars and some white space
-        visible at both ends.
-      </p>
-      <div class="panel">
-        <div id="stage">
-          <div id="guide">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 260 92"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-            >
-              <path d="M2 21V3h22M236 3h22v18M2 71v18h22M236 89h22V71" />
-              <path
-                stroke="#fff"
-                stroke-width="4"
-                d="M27 19v54m7-54v54m14-54v54m9-54v54m6-54v54m17-54v54m14-54v54m9-54v54m16-54v54m15-54v54m6-54v54m7-54v54m14-54v54m9-54v54m11-54v54m7-54v54m6-54v54m17-54v54m13-54v54m7-54v54"
-              />
-              <path
-                stroke="#fff"
-                stroke-width="7"
-                d="M41 19v54M72 19v54M111 19v54M155 19v54M203 19v54"
-              />
-              <path stroke="#57f5c7" d="M10 46h240" />
-            </svg>
-          </div>
-          <video
-            id="video"
-            playsinline
-            webkit-playsinline
-            muted
-            autoplay
-            hidden
-          ></video>
-        </div>
-        <div id="result" hidden aria-live="polite">
-          <p id="tag"></p>
-          <dl>
-            <dt>Seat number</dt>
-            <dd id="seat"></dd>
-            <dt>Student name</dt>
-            <dd id="student"></dd>
-          </dl>
-        </div>
-        <p id="status" role="status">Use the camera or read a saved image.</p>
-        <button id="start">
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path
-              d="M3 6h4l2-3h6l2 3h4q1 0 1 1v12q0 1-1 1H3q-1 0-1-1V7q0-1 1-1Z"
-            />
-            <circle cx="12" cy="13" r="4" /></svg
-          ><span id="action">Start camera</span>
-        </button>
-        <button id="clear" hidden>Clear result</button>
-        <div id="options">
-          <button id="capture">Take photo</button>
-          <button id="choose">Choose image</button>
-        </div>
-        <input
-          type="file"
-          accept="image/*"
-          capture="environment"
-          id="snap"
-          hidden
-        />
-        <input type="file" accept="image/*" id="photo" hidden />
-      </div>
-      <small
-        >Code 128 • Scans stay on this device.<br />The camera stops when a code
-        is read.</small
-      >
+      <div id="standaloneReader"></div>
+      <noscript>Open this page in a browser with JavaScript enabled.</noscript>
     </main>
     <script src="vendor/zxing.min.js"></script>
+    <script src="decode.js"></script>
     <script src="scanner.js"></script>
   </body>
 </html>
